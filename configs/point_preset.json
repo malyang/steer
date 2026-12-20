@@ -1,0 +1,41 @@
+{
+  "encoder_config": {
+    "m_max": 8,
+    "n_max": 5,
+    "scales": [
+      1,
+      1.5,
+      2
+    ],
+    "radius_knn": 8,
+    "radius_multiplier": 2,
+    "taper": "cosine",
+    "normalization": "l2_per_scale",
+    "lut_size": 8193,
+    "chunk_size": 512,
+    "dtype": "float32"
+  },
+  "matcher_config": {
+    "alpha_feature": 1,
+    "normalization": "p95",
+    "angle_step_deg": 5,
+    "refinement_levels": 2,
+    "refinement_factor": 5,
+    "angle_search": "hungarian",
+    "allow_unmatched": true,
+    "unmatched_source_cost": 0.85,
+    "unmatched_target_cost": 0.85,
+    "candidate_topk": 64,
+    "assignment_tie_atol": 1e-9
+  },
+  "lineage_config": {
+    "allow_division": true,
+    "max_children": 2,
+    "division_penalty": 0.35,
+    "death_penalty": 1,
+    "birth_penalty": 1,
+    "max_cost": 1.5,
+    "time_limit_s": 120,
+    "solver": "milp"
+  }
+}

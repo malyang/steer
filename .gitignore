@@ -1,0 +1,20 @@
+# Auto-generated numerical output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+/data/
+/results/
+/output/
+key.json
+*.key.json
+*.key
+secrets.json
+credentials.json
+.env
+.env.*
+*.pem
+*.pfx
+*.p12
+id_rsa
+id_ed25519

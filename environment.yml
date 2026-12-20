@@ -1,0 +1,18 @@
+name: steerfb-core
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - numpy>=2.0
+  - scipy>=1.13
+  - networkx>=3.3
+  - pytest>=8
+  - pytest-timeout>=2.3
+  - pip:
+      - PyMaxflow==1.3.2
+      - pycpd>=2.0
+      - pygmtools==0.6.0
+      - easydict==1.13
+      - appdirs==1.4.4
+      - rdata>=1.1
