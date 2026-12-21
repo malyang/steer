@@ -44,7 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-SCHEMA = 'steerfb-point-inputs/1'
+SCHEMA = 'sfb-point-inputs/1'
 SEED = 4220
 
 VALIDATION_RULE = ('House mean case edge F1; ties broken by the smaller tau; '

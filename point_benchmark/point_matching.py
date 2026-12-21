@@ -93,7 +93,7 @@ def descriptor_matches(source, target, repo=None):
         unmatched_source_cost=.85, unmatched_target_cost=.85, candidate_topk=0,
         return_curve=False))
     if not len(source) or not len(target):
-        return dict(SteerFB_sharedH=[], ZM_sharedH=[]), dict(empty=True)
+        return dict(sfb_sharedH=[], ZM_sharedH=[]), dict(empty=True)
     encoder = TorchFourierBesselEncoder(ec, device='cpu')
     radius = shared_base_radius(source, target, k=ec.radius_knn,
                                 multiplier=ec.radius_multiplier)
@@ -114,7 +114,7 @@ def descriptor_matches(source, target, repo=None):
     zm_matches = match_partial_hungarian(cost, unmatched_source_cost=.85,
                                          unmatched_target_cost=.85)
     return dict(
-        SteerFB_sharedH=[list(map(int, x)) for x in fb.matches],
+        sfb_sharedH=[list(map(int, x)) for x in fb.matches],
         ZM_sharedH=[list(map(int, x)) for x in zm_matches],
     ), dict(
         radius=radius, scales=list(ec.scales), FB_channels=int(a.coefficients.shape[1]),

@@ -256,9 +256,9 @@ def test_method_registry_and_get_method():
         "SC+H",
         "SC+ICM",
         "SC+GC",
-        "SteerFB+H",
-        "SteerFB+ICM",
-        "SteerFB+GC",
+        "sfb+H",
+        "sfb+ICM",
+        "sfb+GC",
         "Coord+H",
         "ZM+H",
         "ICP+H",
@@ -269,7 +269,7 @@ def test_method_registry_and_get_method():
     assert get_method("Coord+H")(np.array([[0.0, 0.0], [1.0, 0.0]]),
                                 np.array([[0.0, 0.0], [1.0, 0.0]])) == [(0, 0), (1, 1)]
     with pytest.raises(KeyError, match="Ambiguous method name"):
-        get_method("SteerFB")
+        get_method("sfb")
     with pytest.raises(KeyError, match="unknown method"):
         get_method("not-a-method")
 

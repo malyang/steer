@@ -5,7 +5,7 @@ Requires Python 3.11.
 
 ```bash
 conda env create -f environment.yml
-conda activate steerfb-core
+conda activate sfb-core
 # CPU build of PyTorch
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```

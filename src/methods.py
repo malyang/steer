@@ -2,7 +2,7 @@
 
 The controlled 3x3 factorial is:
 
-    descriptor in {PS, SC, SteerFB} x optimiser in {Hungarian, ICM, Graph Cut}.
+    descriptor in {PS, SC, sfb} x optimiser in {Hungarian, ICM, Graph Cut}.
 
 For each descriptor, H/ICM/GC receive the same descriptor distance matrix.
 ICM and GC then optimise the *same* explicit displacement-label MRF; the only
@@ -57,7 +57,7 @@ def _points(value, name: str = "points") -> np.ndarray:
 
 
 def _tie_atol(matcher_config) -> float:
-    """Return the SteerFB assignment tie tolerance from ``matcher_config``.
+    """Return the sfb assignment tie tolerance from ``matcher_config``.
 
     The value is read from ``matcher_config`` rather than hard-coded so the
     configuration alone records whether the run uses tolerance 0.0 (exact
@@ -316,7 +316,7 @@ def cpd_nonrigid_h(source, target, **_) -> List[Match]:
 
 
 # ---------------------------------------------------------------------------
-# SteerFB family: same complex feature/angle estimate, three solver heads
+# sfb family: same complex feature/angle estimate, three solver heads
 # ---------------------------------------------------------------------------
 
 def _rotate_centered(source: np.ndarray, target: np.ndarray, theta: float):
@@ -327,7 +327,7 @@ def _rotate_centered(source: np.ndarray, target: np.ndarray, theta: float):
     return src, tgt @ rotation.T
 
 
-def _steerfb_cost(
+def _sfb_cost(
     source,
     target,
     *,
@@ -373,8 +373,8 @@ def _steerfb_cost(
     return steering, np.asarray(cost, dtype=np.float64), src_aligned, tgt_aligned
 
 
-def steerfb_h(source, target, *, device=None, encoder_config=None, matcher_config=None, **_):
-    steering, cost, _, _ = _steerfb_cost(
+def sfb_h(source, target, *, device=None, encoder_config=None, matcher_config=None, **_):
+    steering, cost, _, _ = _sfb_cost(
         source,
         target,
         device=device,
@@ -404,7 +404,7 @@ def steerfb_h(source, target, *, device=None, encoder_config=None, matcher_confi
     return steering
 
 
-def assert_steerfb_policy_coherent(matcher_config, graph_config) -> None:
+def assert_sfb_policy_coherent(matcher_config, graph_config) -> None:
     """Angle search and final projection must not use different rejection policies.
 
     ``matcher_config.allow_unmatched`` controls assignment during angle ranking
@@ -422,7 +422,7 @@ def assert_steerfb_policy_coherent(matcher_config, graph_config) -> None:
     g = bool((graph_config or {}).get("allow_unmatched", False))
     if m != g:
         raise ValueError(
-            f"SteerFB rejection policy mismatch: matcher_config.allow_unmatched={m} "
+            f"sfb rejection policy mismatch: matcher_config.allow_unmatched={m} "
             f"but graph_config.allow_unmatched={g}. Angle search and final projection "
             "must use the same policy; set it once at the suite level and inject it "
             "into both places.")
@@ -432,13 +432,13 @@ def assert_steerfb_policy_coherent(matcher_config, graph_config) -> None:
     mt, gt = _tie_atol(matcher_config), _tie_atol(graph_config)
     if mt != gt:
         raise ValueError(
-            f"SteerFB tie tolerance mismatch: matcher_config.assignment_tie_atol={mt} "
+            f"sfb tie tolerance mismatch: matcher_config.assignment_tie_atol={mt} "
             f"but graph_config.assignment_tie_atol={gt}. Angle search and final "
             "projection must use the same tolerance; set it once at the suite level "
             "and inject it into both places.")
 
 
-def _steerfb_mrf(
+def _sfb_mrf(
     source,
     target,
     *,
@@ -448,8 +448,8 @@ def _steerfb_mrf(
     matcher_config=None,
     graph_config=None,
 ):
-    assert_steerfb_policy_coherent(matcher_config, graph_config)
-    steering, cost, src_aligned, tgt_aligned = _steerfb_cost(
+    assert_sfb_policy_coherent(matcher_config, graph_config)
+    steering, cost, src_aligned, tgt_aligned = _sfb_cost(
         source,
         target,
         device=device,
@@ -468,12 +468,12 @@ def _steerfb_mrf(
     return result
 
 
-def steerfb_icm(source, target, **kwargs):
-    return _steerfb_mrf(source, target, optimiser="icm", **kwargs)
+def sfb_icm(source, target, **kwargs):
+    return _sfb_mrf(source, target, optimiser="icm", **kwargs)
 
 
-def steerfb_gc(source, target, **kwargs):
-    return _steerfb_mrf(source, target, optimiser="graph_cut", **kwargs)
+def sfb_gc(source, target, **kwargs):
+    return _sfb_mrf(source, target, optimiser="graph_cut", **kwargs)
 
 
 POINT_METHODS: Dict[str, Callable] = {
@@ -486,10 +486,10 @@ POINT_METHODS: Dict[str, Callable] = {
     "SC+ICM": sc_icm,
     "SC+GC": sc_gc,
     # Steerable internal heads
-    "SteerFB+H": steerfb_h,
-    "SteerFB+ICM": steerfb_icm,
-    "SteerFB+GC": steerfb_gc,
-    # The bare family name "SteerFB" is deliberately not registered: it is an
+    "sfb+H": sfb_h,
+    "sfb+ICM": sfb_icm,
+    "sfb+GC": sfb_gc,
+    # The bare family name "sfb" is deliberately not registered: it is an
     # ambiguous family prefix, not an executable head. get_method fails closed
     # and asks the caller to pick one of the suffixed implementations.
     # Deployment comparators
@@ -506,7 +506,7 @@ POINT_METHODS: Dict[str, Callable] = {
 
 #: Family name -> suffixed implementations that must be chosen explicitly.
 AMBIGUOUS_FAMILY_NAMES: Dict[str, Tuple[str, ...]] = {
-    "SteerFB": ("SteerFB+H", "SteerFB+ICM", "SteerFB+GC"),
+    "sfb": ("sfb+H", "sfb+ICM", "sfb+GC"),
 }
 
 
@@ -515,7 +515,7 @@ def get_method(name: str) -> Callable:
         choices = ", ".join(AMBIGUOUS_FAMILY_NAMES[name])
         raise KeyError(
             f"Ambiguous method name {name!r}; choose {choices} "
-            f"(the default one-to-one instantiation is SteerFB+H). "
+            f"(the default one-to-one instantiation is sfb+H). "
             f"{name!r} is a descriptor family name, not an executable head."
         )
     try:

@@ -129,17 +129,17 @@ def test_pre_normalized_unary_forbids_second_normalization():
 
 
 @pytest.mark.parametrize("m,g", [(True, False), (False, True)])
-def test_steerfb_rejects_split_rejection_policy(m, g):
+def test_sfb_rejects_split_rejection_policy(m, g):
     """Angle search and final projection must not disagree on the rejection policy."""
-    from src.methods import assert_steerfb_policy_coherent
+    from src.methods import assert_sfb_policy_coherent
 
     with pytest.raises(ValueError, match="policy mismatch"):
-        assert_steerfb_policy_coherent({"allow_unmatched": m}, {"allow_unmatched": g})
+        assert_sfb_policy_coherent({"allow_unmatched": m}, {"allow_unmatched": g})
 
 
 @pytest.mark.parametrize("shared", [True, False])
-def test_steerfb_accepts_coherent_policy(shared):
-    from src.methods import assert_steerfb_policy_coherent
+def test_sfb_accepts_coherent_policy(shared):
+    from src.methods import assert_sfb_policy_coherent
 
-    assert_steerfb_policy_coherent({"allow_unmatched": shared}, {"allow_unmatched": shared})
-    assert_steerfb_policy_coherent(None, None)          # both default = both strict
+    assert_sfb_policy_coherent({"allow_unmatched": shared}, {"allow_unmatched": shared})
+    assert_sfb_policy_coherent(None, None)          # both default = both strict

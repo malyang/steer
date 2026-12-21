@@ -58,7 +58,7 @@ class SteerableAssignmentConfig:
     # Assignment tie tolerance; distinct from objective_tie_atol above (angle
     # ties). 0.0 preserves the original behaviour bit for bit. Must equal
     # graph_config.assignment_tie_atol (see
-    # methods.assert_steerfb_policy_coherent).
+    # methods.assert_sfb_policy_coherent).
     assignment_tie_atol: float = 0.0
     return_curve: bool = True
     eps: float = 1e-8

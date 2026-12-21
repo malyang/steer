@@ -164,7 +164,7 @@ class GraphCutConfig:
     # Assignment tie tolerance for the final projection. 0.0 preserves the
     # original behaviour bit for bit. Must equal
     # matcher_config.assignment_tie_atol (checked by
-    # methods.assert_steerfb_policy_coherent).
+    # methods.assert_sfb_policy_coherent).
     assignment_tie_atol: float = 0.0
     include_zero_label: bool = True
     acceptance_tol: float = 1e-10

@@ -1,4 +1,4 @@
-"""Tests for the steerable Fourier--Bessel descriptor and assignment."""
+"""Tests for the sfb descriptor and assignment."""
 from __future__ import annotations
 
 import numpy as np

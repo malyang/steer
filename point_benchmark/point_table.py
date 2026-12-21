@@ -93,7 +93,7 @@ def compare_with_reference(table, reference: Path):
         key = (row['dataset'], row['method'].replace('_', '-'))
         r = ref.get(key)
         if r is None:
-            problems.append(dict(**key, issue='no reference row'))
+            problems.append(dict(dataset=key[0], method=key[1], issue='no reference row'))
             continue
         if not r.get('TP'):
             continue                    # not reported in the reference; nothing to compare
@@ -102,7 +102,7 @@ def compare_with_reference(table, reference: Path):
             theirs = int(r[field])
             seen[field] = dict(mine=mine, reference=theirs, ok=mine == theirs)
             if mine != theirs:
-                problems.append(dict(**key, issue=f'{field} differs', mine=mine, reference=theirs))
+                problems.append(dict(dataset=key[0], method=key[1], issue=f'{field} differs', mine=mine, reference=theirs))
         for field, mine in (('mean_case_F1', row['mean_case_F1']), ('pooled_F1', row['pooled_F1']),
                             ('specimen_pair_equal_F1', row.get('pair_equal_F1'))):
             if mine is None or not r.get(field):
@@ -111,7 +111,7 @@ def compare_with_reference(table, reference: Path):
             ok = abs(mine - theirs) <= TOL
             seen[field] = dict(mine=mine, reference=theirs, ok=ok)
             if not ok:
-                problems.append(dict(**key, issue=f'{field} differs', mine=mine, reference=theirs))
+                problems.append(dict(dataset=key[0], method=key[1], issue=f'{field} differs', mine=mine, reference=theirs))
         checked.append(dict(dataset=key[0], method=key[1], fields=seen,
                             ok=all(v['ok'] for v in seen.values())))
     return dict(tolerance=TOL, checked=checked, problems=problems,

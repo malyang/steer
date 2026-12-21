@@ -1,4 +1,4 @@
-"""Tie tolerance must reach all three SteerFB heads (+H, +ICM, +GC)."""
+"""Tie tolerance must reach all three sfb heads (+H, +ICM, +GC)."""
 from __future__ import annotations
 
 import numpy as np
@@ -29,7 +29,7 @@ def test_a_negative_tolerance_is_refused():
     assert SteerableAssignmentConfig().assignment_tie_atol == 0.0
 
 
-@pytest.mark.parametrize("head", ["steerfb_h", "steerfb_icm", "steerfb_gc"])
+@pytest.mark.parametrize("head", ["sfb_h", "sfb_icm", "sfb_gc"])
 def test_every_head_accepts_tolerance_in_both_places(head):
     src, tgt = _points()
     cfg = {"assignment_tie_atol": 1e-9, "allow_unmatched": False}
@@ -77,7 +77,7 @@ def test_the_angle_search_assignment_receives_the_tolerance(monkeypatch, tol):
 
     monkeypatch.setattr(S, "shared_assign", spy)
     src, tgt = _points(seed=5)
-    M.steerfb_h(src, tgt, matcher_config={"assignment_tie_atol": tol})
+    M.sfb_h(src, tgt, matcher_config={"assignment_tie_atol": tol})
     assert seen and set(seen) == {tol}, seen
 
 
@@ -104,8 +104,8 @@ def test_the_comparison_sees_a_v2_only_drop():
     assert got["v2_vs_v1_changed_pairs"] == 0 and got["v2_vs_v1_dropped_pairs"] == 1
 
 
-@pytest.mark.parametrize("head,key", [("steerfb_h", None), ("steerfb_icm", "final_projection_v2_vs_v1"),
-                                      ("steerfb_gc", "final_projection_v2_vs_v1")])
+@pytest.mark.parametrize("head,key", [("sfb_h", None), ("sfb_icm", "final_projection_v2_vs_v1"),
+                                      ("sfb_gc", "final_projection_v2_vs_v1")])
 @pytest.mark.parametrize("tol", [0.0, 1e-9])
 def test_every_head_records_the_comparison(head, key, tol):
     src, tgt = _points(seed=7)

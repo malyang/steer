@@ -89,3 +89,24 @@ def test_atomic_json_roundtrip(tmp_path):
     atomic_json(path, {'a': 1, 'b': [1, 2]})
     assert read(path) == {'a': 1, 'b': [1, 2]}
     assert sha_bytes(b'abc') == sha_bytes(b'abc')
+
+
+@pytest.mark.parametrize('label,tp,mean,issue', [
+    ('sfb-sharedH', 2, 1, None),
+    ('other', 2, 1, 'no reference row'),
+    ('sfb_sharedH', 1, 1, 'TP differs'),
+    ('sfb_sharedH', 2, .5, 'mean_case_F1 differs'),
+])
+def test_sfb_reference_comparison(tmp_path, label, tp, mean, issue):
+    from point_benchmark.point_table import compare_with_reference
+
+    reference = tmp_path / 'reference.csv'
+    reference.write_text('dataset,method,TP,FP,FN,mean_case_F1,pooled_F1\n'
+                         f'toy,{label},{tp},0,0,{mean},1\n')
+    row = dict(dataset='toy', method='sfb_sharedH', TP=2, FP=0, FN=0,
+               mean_case_F1=1., pooled_F1=1.)
+    report = compare_with_reference([row], reference)
+    assert report['ok'] == (issue is None)
+    assert [p['issue'] for p in report['problems']] == ([] if issue is None else [issue])
+    for problem in report['problems']:
+        assert (problem['dataset'], problem['method']) == ('toy', 'sfb-sharedH')
